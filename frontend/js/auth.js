@@ -8,7 +8,9 @@ const passwordInput = document.querySelector("#passwordInput");
 const loginBtn = document.querySelector("#loginbtn");
 const signupBtn = document.querySelector("#signupbtn");
 
-let isSignupMode = false;
+// the "Sign up" link opens auth.html?mode=signup
+let isSignupMode =
+  new URLSearchParams(window.location.search).get("mode") === "signup";
 
 // checking if was true or false
 function updateAuthMode() {
