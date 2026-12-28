@@ -22,9 +22,11 @@ async function initAuthLinks() {
           localStorage.setItem("pomodoroIsLoggedIn", "1");
         } catch (e) {}
         isLoggedIn = true;
+        // show the points on every page, also on the homepage
+        window.updatePoints?.(res.points);
         // update UI if not already updated
         if (document.getElementById("logoutLink") == null) {
-          ul.innerHTML = `<li><a href="#" id="logoutLink">🔓Logout</a></li>`;
+          ul.innerHTML = `<li><a href="#" id="logoutLink">Logout</a></li>`;
           attachLogout();
         }
       }
@@ -51,10 +53,10 @@ async function initAuthLinks() {
   }
 
   if (isLoggedIn) {
-    ul.innerHTML = `<li><a href="#" id="logoutLink">🔓Logout</a></li>`;
+    ul.innerHTML = `<li><a href="#" id="logoutLink">Logout</a></li>`;
     attachLogout();
   } else {
-    ul.innerHTML = `\n      <li><a href="auth.html">💻Login</a></li>\n      <li><a href="auth.html">⭐Signup</a></li>\n    `;
+    ul.innerHTML = `\n      <li><a href="auth.html">Login</a></li>\n      <li><a href="auth.html?mode=signup">Sign up</a></li>\n    `;
   }
 }
 

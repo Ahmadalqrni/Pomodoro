@@ -4,7 +4,6 @@ const trackerBox = document.createElement("div");
 trackerBox.id = "visit-tracker";
 trackerBox.innerHTML = `
   <div class="tracker-content-small">
-    <span id="pointsEmoji">🍅</span>
     <span id="pointsValue">0</span>
     <span class="points-label">points</span>
   </div>

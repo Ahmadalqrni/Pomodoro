@@ -1,192 +1,44 @@
-body {
-  margin: 0;
-  font-family: "Poppins", sans-serif;
-}
-video {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -1;
-}
-/*------------------header---------------------------------*/
-header {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(25px) saturate(180%);
-  -webkit-backdrop-filter: blur(25px) saturate(180%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  padding: 9px;
-}
+/* Home page */
 
-header img {
-  width: 120px;
-}
-header ul {
-  margin-top: 50px;
-  display: flex;
-  gap: 40px;
-  list-style: none;
-  font-size: 20px;
-}
-#main_ul {
-  padding-left: 95px;
-}
-
-#login_box {
-  margin-right: 40px;
-}
-
-#login_box ul {
-  margin-right: 0px;
-  padding: 10px;
-  display: flex;
-  gap: 20px;
-}
-/* ensure any injected user nav matches login box styling */
-/* -----------------ul anmtion --------------------*/
-nav a {
-  text-decoration: none;
-  color: white;
-  transition: 0.6s;
-  display: inline-block;
-  position: relative;
-}
-
-nav a::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background: rgba(var(--accent-rgb), 0.8);
-  text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.8);
-  transition: 0.6s;
-}
-
-nav a:hover::after {
-  transition: 0.6s;
-  width: 100%;
-  left: 0;
-}
-
-nav a:hover {
-  transform: scale(1.2);
-  text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.8);
-}
-/*-------------------------------------------------------------------*/
-
+/* Darkens the object a little, so the text is easy to read. */
 .Welcomebox {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: white;
-  border-radius: 26px;
-  padding: 40px 36px;
-  margin: 10% auto;
-  width: 500px;
-  max-width: 90%;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  background: radial-gradient(
+    max(46vw, 300px) 40vh at 50% 50%,
+    #00000090 25%,
+    #0000
+  );
   text-align: center;
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 0 40px rgba(255, 255, 255, 0.03);
 }
 
 .Welcomebox h1 {
-  padding: 10px;
-  margin-top: 0;
-  color: #ffe8b0;
-  text-shadow: 0 0 12px rgba(var(--accent-rgb), 0.4);
-  font-size: 28px;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(30px, 6vw, 68px);
+  font-weight: 200;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-shadow: 0 0 0.4em #000;
 }
 
 .Welcomebox p {
-  font-size: 20px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.Welcomebox a {
-  text-decoration: none;
-  color: white;
+  margin: 0;
+  padding: 3px 11px;
+  border-radius: 3px;
+  background: #000000b3;
+  color: var(--accent);
+  font-size: 15px;
+  text-transform: uppercase;
 }
 
 #Start {
-  display: inline-block;
-  background: rgba(var(--accent-rgb), 0.55);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  padding: 10px 28px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  transition: 0.3s;
-  margin: 10px;
+  min-height: 54px;
+  padding: 0 28px;
   font-size: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-#Start:hover {
-  background: rgba(var(--accent-rgb), 0.7);
-  transform: scale(1.05);
-  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-
-/* small points box in bottom-right — match site card style */
-#visit-tracker {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  min-width: 110px;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(25px) saturate(180%);
-  -webkit-backdrop-filter: blur(25px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: white;
-  border-radius: 16px;
-  padding: 8px 12px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  z-index: 1000;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-}
-
-#visit-tracker .tracker-content-small {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-#visit-tracker #pointsEmoji {
-  font-size: 18px;
-  margin-left: 2px;
-}
-
-#visit-tracker #pointsValue {
-  font-weight: 700;
-  color: #ffe8b0;
-  font-size: 16px;
-}
-
-#visit-tracker:hover {
-  transform: translateY(-2px);
-  transition: transform 0.12s ease;
-}
-
-/* small label to the right (if present) */
-#visit-tracker .points-label {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-@media (max-width: 600px) {
-  /* smaller fonts, stacked layout, full-width buttons */
 }

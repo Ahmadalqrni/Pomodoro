@@ -1,7 +1,7 @@
 import { login, signup, logout, getPoints } from "../js/api.js";
 
-const authHeading = document.querySelector("#contactbox h1");
-const authMessage = document.querySelector("#contactbox p");
+const authHeading = document.querySelector("#authbox h1");
+const authMessage = document.querySelector("#authbox p");
 const usernameInput = document.querySelector("#UsernameInput");
 const emailInput = document.querySelector("#emailInput");
 const passwordInput = document.querySelector("#passwordInput");
@@ -13,17 +13,17 @@ let isSignupMode = false;
 // checking if was true or false
 function updateAuthMode() {
   if (isSignupMode) {
-    authHeading.textContent = "👤 signup";
+    authHeading.textContent = "Sign up";
     authMessage.textContent = "Create your account";
     usernameInput.style.display = "block";
     loginBtn.textContent = "Sign up";
     signupBtn.textContent = "Back to login";
   } else {
-    authHeading.textContent = "👤 login";
-    authMessage.textContent = "Welcome Back";
+    authHeading.textContent = "Log in";
+    authMessage.textContent = "Welcome back";
     usernameInput.style.display = "none";
-    loginBtn.textContent = "Login";
-    signupBtn.textContent = "Create new Account";
+    loginBtn.textContent = "Log in";
+    signupBtn.textContent = "Create new account";
   }
 }
 
@@ -57,14 +57,14 @@ loginBtn.addEventListener("click", async () => {
     // handle success responses from backend
     if (result && result.status === "success") {
       if (isSignupMode) {
-        authHeading.textContent = "✅ Signup successful";
+        authHeading.textContent = "Signup successful";
         authMessage.textContent = `Welcome, ${
           result.data && result.data.user && result.data.user.name
             ? result.data.user.name
             : username
         }`;
       } else {
-        authHeading.textContent = "✅ Logged in";
+        authHeading.textContent = "Logged in";
         authMessage.textContent = `Welcome back, ${
           result.data && result.data.user && result.data.user.name
             ? result.data.user.name

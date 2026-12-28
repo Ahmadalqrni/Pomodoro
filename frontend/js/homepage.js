@@ -1,11 +1,8 @@
-import { getPoints } from "./api.js";
-
 // Simple points box for the homepage (module)
 const trackerBox = document.createElement("div");
 trackerBox.id = "visit-tracker";
 trackerBox.innerHTML = `
   <div class="tracker-content-small">
-    <span id="pointsEmoji">🍅</span>
     <span id="pointsValue">0</span>
     <span class="points-label">points</span>
   </div>
@@ -24,5 +21,4 @@ function updatePointsLocal(value) {
 // reuse global updater if exists
 if (!window.updatePoints) window.updatePoints = updatePointsLocal;
 
-// initialize: try fetching from backend (if logged in), else fall back to localStorage
-// Try to fetch points with retries to handle cookie timing after login
+// authStatus.js gets the points from the backend and calls updatePoints()

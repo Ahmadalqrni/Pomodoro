@@ -4,133 +4,217 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Timer</title>
-    <link rel="stylesheet" href="css/Timer.css" />
+    <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/settings.css" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="css/Timer.css" />
   </head>
+  <body data-shape="0" data-timer-position="center">
+    <!-- Background: drawn by js/background.js -->
+    <canvas id="stars" aria-hidden="true"></canvas>
 
-  <body>
     <header>
       <a href="index.html"
         ><img
           src="img/study_with_me_logo_transparent.svg"
           alt="Study with me logo"
       /></a>
-      <nav id="main_ul">
+      <nav id="main_ul" aria-label="Pages">
         <ul>
-          <li><a href="timer.html">⏱️Timer</a></li>
-          <li><a href="ToDoList.html">✅To-Do List</a></li>
-          <li><a href="artwall.html">🎨Art Wall</a></li>
-          <li><a href="about.html">👤About</a></li>
-          <li><a href="contact.html">📩Contact</a></li>
+          <li><a href="timer.html" aria-current="page">Timer</a></li>
+          <li><a href="about.html">About</a></li>
         </ul>
       </nav>
-      <nav id="login_box">
+      <!-- authStatus.js shows Logout here after login -->
+      <nav id="login_box" aria-label="Account">
         <ul>
-          <li><a href="auth.html">💻Login</a></li>
-          <li><a href="auth.html">⭐Signup</a></li>
+          <li><a href="auth.html">Login</a></li>
+          <li><a href="auth.html?mode=signup">Sign up</a></li>
         </ul>
       </nav>
     </header>
-    <video src="vid/focus.mp4" autoplay muted loop playsinline></video>
-    <div class="overlay"></div>
-    <div id="timerbox">
-      <h1 id="titlesession">🍅 Focus Time 🍅</h1>
-      <nav id="sesstion">
-        <ul>
-          <li><button id="sessionfocus" class="active">Focus</button></li>
-          <li><button id="sessionshort">Short Break</button></li>
-          <li><button id="sessionlong">long Break</button></li>
-        </ul>
-      </nav>
-      <nav id="listbox">
-        <ul id="ToDoList"></ul>
-      </nav>
 
+    <!-- Darkens the stars behind the text -->
+    <div class="overlay"></div>
+
+    <main id="timerbox">
+      <!-- The task you are working on now. A click opens the task list -->
+      <button id="currentTask">What are you working on?</button>
+      <h1 id="titlesession">Focus time</h1>
       <h2 id="timerdisplay">25:00</h2>
-      <button id="startbtn">Start</button>
-      <button id="pausebtn">Pause</button>
-      <button id="resetbtn">Reset</button>
-      <p id="starcount"></p>
+      <div id="progress"><div id="progressbar"></div></div>
+      <div class="timer-buttons">
+        <button id="startbtn" class="primary">Start</button>
+        <button id="pausebtn">Pause</button>
+        <button id="resetbtn">Reset</button>
+        <button id="skipbtn">Skip</button>
+      </div>
+      <p id="starcount" aria-label="Finished focus sessions"></p>
+    </main>
+
+    <!-- To-do list: see js/tasks.js -->
+    <section id="listbox" class="panel" aria-label="Tasks" hidden>
+      <h2>Tasks</h2>
+      <form id="taskForm">
+        <input
+          type="text"
+          id="userinput"
+          placeholder="Add a task"
+          aria-label="New task"
+          maxlength="90"
+          autocomplete="off"
+        />
+        <button class="primary">Add</button>
+      </form>
+      <ul id="Tasklist"></ul>
+      <p id="taskHint" class="hint"></p>
+    </section>
+
+    <!-- Bottom left: settings and sounds -->
+    <div class="corner-buttons">
+      <button id="openSettings">Settings</button>
+      <button id="openSounds">Sounds</button>
+      <button id="openTasks" aria-controls="listbox">Tasks</button>
     </div>
-    <button id="openSettings">⚙️</button>
-    <button id="openSounds" title="Ambient sounds">🎵</button>
-    <div id="soundPanel" class="hidden">
+
+    <div id="soundPanel" class="panel hidden">
       <div class="sound-item">
-        <button class="sound-btn" id="soundOcean" data-audio="audio/Oceanaudio.mp3" title="Ocean waves">🌊</button>
-        <input type="range" class="sound-volume" id="oceanVolume" min="0" max="100" value="70" />
+        <button
+          class="sound-btn"
+          id="soundOcean"
+          data-audio="audio/Oceanaudio.mp3"
+        >
+          Ocean
+        </button>
+        <input
+          type="range"
+          class="sound-volume"
+          id="oceanVolume"
+          min="0"
+          max="100"
+          value="70"
+          aria-label="Ocean volume"
+        />
       </div>
       <div class="sound-item">
-        <button class="sound-btn" id="soundRain" data-audio="audio/rainaudio.mp3" title="Rain">🌧️</button>
-        <input type="range" class="sound-volume" id="rainVolume" min="0" max="100" value="70" />
+        <button
+          class="sound-btn"
+          id="soundRain"
+          data-audio="audio/rainaudio.mp3"
+        >
+          Rain
+        </button>
+        <input
+          type="range"
+          class="sound-volume"
+          id="rainVolume"
+          min="0"
+          max="100"
+          value="70"
+          aria-label="Rain volume"
+        />
       </div>
     </div>
-    <!--INSIDE SETTING BUTTON-->
+
+    <!-- Settings window -->
     <div id="overlay" class="hidden">
-      <div id="settingsPanel">
-        <button id="closeSettings">×</button>
-        <h3>Timer</h3>
-        <!-- 🍅 native number-input spin arrows replaced with themed +/- steppers -->
+      <div id="settingsPanel" class="panel" role="dialog" aria-label="Settings">
+        <button id="closeSettings" aria-label="Close settings">×</button>
+        <h3>Timer (minutes)</h3>
         <label>
           Focus
           <div class="stepper">
-            <button type="button" class="step-btn minus" data-target="focusInput">−</button>
+            <button
+              type="button"
+              class="step-btn minus"
+              data-target="focusInput"
+              aria-label="Shorter focus"
+            >
+              −
+            </button>
             <input type="number" id="focusInput" min="1" max="90" value="25" />
-            <button type="button" class="step-btn plus" data-target="focusInput">+</button>
+            <button
+              type="button"
+              class="step-btn plus"
+              data-target="focusInput"
+              aria-label="Longer focus"
+            >
+              +
+            </button>
           </div>
         </label>
         <label>
           Short break
           <div class="stepper">
-            <button type="button" class="step-btn minus" data-target="shortInput">−</button>
+            <button
+              type="button"
+              class="step-btn minus"
+              data-target="shortInput"
+              aria-label="Shorter short break"
+            >
+              −
+            </button>
             <input type="number" id="shortInput" min="1" max="30" value="5" />
-            <button type="button" class="step-btn plus" data-target="shortInput">+</button>
+            <button
+              type="button"
+              class="step-btn plus"
+              data-target="shortInput"
+              aria-label="Longer short break"
+            >
+              +
+            </button>
           </div>
         </label>
         <label>
           Long break
           <div class="stepper">
-            <button type="button" class="step-btn minus" data-target="longInput">−</button>
+            <button
+              type="button"
+              class="step-btn minus"
+              data-target="longInput"
+              aria-label="Shorter long break"
+            >
+              −
+            </button>
             <input type="number" id="longInput" min="1" max="60" value="15" />
-            <button type="button" class="step-btn plus" data-target="longInput">+</button>
+            <button
+              type="button"
+              class="step-btn plus"
+              data-target="longInput"
+              aria-label="Longer long break"
+            >
+              +
+            </button>
           </div>
         </label>
-        <!-- 🍅 lets the user apply new timer lengths right away, no page refresh needed -->
-        <button id="applySettings">Apply Time</button>
+        <button id="applySettings" class="primary">Apply time</button>
         <h3>Theme</h3>
-        <div class="swatches">
-          <button
-            class="swatch"
-            data-color="255, 115, 0"
-            style="background: rgb(255, 115, 0)"
-          ></button>
-          <button
-            class="swatch"
-            data-color="255, 99, 71"
-            style="background: rgb(255, 99, 71)"
-          ></button>
-          <button
-            class="swatch"
-            data-color="74, 158, 255"
-            style="background: rgb(74, 158, 255)"
-          ></button>
-          <button
-            class="swatch"
-            data-color="61, 220, 151"
-            style="background: rgb(61, 220, 151)"
-          ></button>
+        <div class="shape-buttons">
+          <button type="button" class="shape-btn" data-shape="0">
+            Planet<i></i>
+          </button>
+          <button type="button" class="shape-btn" data-shape="1">
+            Nebula<i></i>
+          </button>
+          <button type="button" class="shape-btn" data-shape="2">
+            Black hole<i></i>
+          </button>
+          <button type="button" class="shape-btn" data-shape="3">
+            Galaxy<i></i>
+          </button>
         </div>
       </div>
     </div>
+
     <script src="js/glassAlert.js"></script>
-    <!-- 🍅 setting.js must load before timer.js: timer.js calls loadSettings()
-         at startup, and script/module tags run in document order -->
+    <!-- The order matters: background.js, sound.js and timer.js use setting.js -->
     <script src="js/setting.js" defer></script>
     <script src="js/sound.js" defer></script>
+    <script src="js/stars/shapes.js" defer></script>
+    <script src="js/stars/shaders.js" defer></script>
+    <script src="js/stars/engine.js" defer></script>
+    <script src="js/background.js" defer></script>
     <script type="module" src="js/timer.js"></script>
+    <script type="module" src="js/tasks.js"></script>
     <script type="module" src="js/visitTracker.js"></script>
     <script type="module" src="js/authStatus.js"></script>
   </body>

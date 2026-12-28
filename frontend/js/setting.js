@@ -1,7 +1,7 @@
 const overlay = document.getElementById("overlay");
 const openSettings = document.getElementById("openSettings");
 const closeSettings = document.getElementById("closeSettings");
-const swatches = document.querySelectorAll(".swatch");
+const shapeButtons = document.querySelectorAll(".shape-btn");
 
 openSettings.addEventListener("click", () =>
   overlay.classList.remove("hidden"),
@@ -10,7 +10,9 @@ closeSettings.addEventListener("click", () => overlay.classList.add("hidden"));
 
 const DEFAULTS = {
   theme: {
-    accentRgb: "255, 115, 0",
+    // the object in the background: 0 planet, 1 nebula, 2 black hole, 3 galaxy
+    // it also sets the accent color (see css/theme.css)
+    shape: 0,
   },
   timer: {
     focus: 25,
@@ -29,20 +31,31 @@ function loadSettings() {
   return JSON.parse(saved);
 }
 
-function applyAccent(accentRgb) {
-  document.documentElement.style.setProperty("--accent-rgb", accentRgb);
-  swatches.forEach((swatch) =>
-    swatch.classList.toggle("selected", swatch.dataset.color === accentRgb),
+// settings saved before the Stardust theme have no shape, so use the default
+function getShape() {
+  return loadSettings().theme?.shape ?? DEFAULTS.theme.shape;
+}
+
+function applyShape(shape) {
+  document.body.dataset.shape = shape;
+  shapeButtons.forEach((button) =>
+    button.setAttribute("aria-pressed", Number(button.dataset.shape) === shape),
   );
 }
 
-swatches.forEach((swatch) => {
-  swatch.addEventListener("click", () => {
-    const settings = loadSettings();
-    settings.theme.accentRgb = swatch.dataset.color;
-    saveSettings(settings);
-    applyAccent(swatch.dataset.color);
-  });
+// saves the object, shows it, and tells timer.js about it
+function setShape(shape) {
+  const settings = loadSettings();
+  settings.theme = { shape };
+  saveSettings(settings);
+  applyShape(shape);
+  window.dispatchEvent(new CustomEvent("shapeChanged"));
+}
+
+shapeButtons.forEach((button) => {
+  button.addEventListener("click", () =>
+    setShape(Number(button.dataset.shape)),
+  );
 });
 // 🍅 timer length inputs (focus / short break / long break)
 const focusInput = document.getElementById("focusInput");
@@ -101,4 +114,4 @@ applySettingsBtn.addEventListener("click", () => {
   window.dispatchEvent(new CustomEvent("timerSettingsChanged"));
 });
 
-applyAccent(loadSettings().theme.accentRgb);
+applyShape(getShape());

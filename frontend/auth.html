@@ -3,70 +3,112 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>auth</title>
-    <link rel="stylesheet" href="css/auth.css" />
+    <title>Login</title>
+    <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/settings.css" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="css/auth.css" />
   </head>
-  <body>
+  <body data-shape="0">
+    <!-- Background: drawn by js/background.js -->
+    <canvas id="stars" aria-hidden="true"></canvas>
+
     <header>
       <a href="index.html"
         ><img
           src="img/study_with_me_logo_transparent.svg"
           alt="Study with me logo"
       /></a>
-      <nav id="main_ul">
+      <nav id="main_ul" aria-label="Pages">
         <ul>
-          <li><a href="timer.html">⏱️Timer</a></li>
-          <li><a href="ToDoList.html">✅To-Do List</a></li>
-          <li><a href="artwall.html">🎨Art Wall</a></li>
-          <li><a href="about.html">👤About</a></li>
-          <li><a href="contact.html">📩Contact</a></li>
+          <li><a href="timer.html">Timer</a></li>
+          <li><a href="about.html">About</a></li>
         </ul>
       </nav>
-      <nav id="login_box">
+      <!-- authStatus.js shows Logout here after login -->
+      <nav id="login_box" aria-label="Account">
         <ul>
-          <li><a href="auth.html">💻Login</a></li>
-          <li><a href="auth.html?mode=signup">⭐Signup</a></li>
+          <li><a href="auth.html">Login</a></li>
+          <li><a href="auth.html?mode=signup">Sign up</a></li>
         </ul>
       </nav>
     </header>
-    <video src="vid/wlcomepage.mp4" autoplay muted loop></video>
-    <div id="contactbox">
-      <h1>👤 login</h1>
-      <p>Welcome Back</p>
+
+    <main id="authbox" class="panel">
+      <h1>Log in</h1>
+      <p>Welcome back</p>
       <input
         type="text"
-        placeholder="Your Username"
+        placeholder="Your username"
+        aria-label="Your username"
         id="UsernameInput"
         style="display: none"
       />
-      <input type="email" placeholder="Your Email" id="emailInput" />
-      <input type="password" placeholder="Your Password" id="passwordInput" />
-      <button id="loginbtn" onclick="logingbtn()">login</button>
-      <button id="signupbtn">Create new Account</button>
+      <input
+        type="email"
+        placeholder="Your email"
+        aria-label="Your email"
+        id="emailInput"
+      />
+      <input
+        type="password"
+        placeholder="Your password"
+        aria-label="Your password"
+        id="passwordInput"
+      />
+      <button id="loginbtn" class="primary">Log in</button>
+      <button id="signupbtn">Create new account</button>
+    </main>
+
+    <!-- Bottom left: settings and sounds -->
+    <div class="corner-buttons">
+      <button id="openSettings">Settings</button>
+      <button id="openSounds">Sounds</button>
     </div>
-    <button id="openSettings">⚙️</button>
-    <button id="openSounds" title="Ambient sounds">🎵</button>
-    <div id="soundPanel" class="hidden">
+
+    <div id="soundPanel" class="panel hidden">
       <div class="sound-item">
-        <button class="sound-btn" id="soundOcean" data-audio="audio/Oceanaudio.mp3" title="Ocean waves">🌊</button>
-        <input type="range" class="sound-volume" id="oceanVolume" min="0" max="100" value="70" />
+        <button
+          class="sound-btn"
+          id="soundOcean"
+          data-audio="audio/Oceanaudio.mp3"
+        >
+          Ocean
+        </button>
+        <input
+          type="range"
+          class="sound-volume"
+          id="oceanVolume"
+          min="0"
+          max="100"
+          value="70"
+          aria-label="Ocean volume"
+        />
       </div>
       <div class="sound-item">
-        <button class="sound-btn" id="soundRain" data-audio="audio/rainaudio.mp3" title="Rain">🌧️</button>
-        <input type="range" class="sound-volume" id="rainVolume" min="0" max="100" value="70" />
+        <button
+          class="sound-btn"
+          id="soundRain"
+          data-audio="audio/rainaudio.mp3"
+        >
+          Rain
+        </button>
+        <input
+          type="range"
+          class="sound-volume"
+          id="rainVolume"
+          min="0"
+          max="100"
+          value="70"
+          aria-label="Rain volume"
+        />
       </div>
     </div>
-    <!--INSIDE SETTING BUTTON-->
+
+    <!-- Settings window -->
     <div id="overlay" class="hidden">
-      <div id="settingsPanel">
-        <button id="closeSettings">×</button>
-        <h3>Timer</h3>
-        <!-- 🍅 native number-input spin arrows replaced with themed +/- steppers -->
+      <div id="settingsPanel" class="panel" role="dialog" aria-label="Settings">
+        <button id="closeSettings" aria-label="Close settings">×</button>
+        <h3>Timer (minutes)</h3>
         <label>
           Focus
           <div class="stepper">
@@ -74,6 +116,7 @@
               type="button"
               class="step-btn minus"
               data-target="focusInput"
+              aria-label="Shorter focus"
             >
               −
             </button>
@@ -82,6 +125,7 @@
               type="button"
               class="step-btn plus"
               data-target="focusInput"
+              aria-label="Longer focus"
             >
               +
             </button>
@@ -94,6 +138,7 @@
               type="button"
               class="step-btn minus"
               data-target="shortInput"
+              aria-label="Shorter short break"
             >
               −
             </button>
@@ -102,6 +147,7 @@
               type="button"
               class="step-btn plus"
               data-target="shortInput"
+              aria-label="Longer short break"
             >
               +
             </button>
@@ -114,45 +160,48 @@
               type="button"
               class="step-btn minus"
               data-target="longInput"
+              aria-label="Shorter long break"
             >
               −
             </button>
             <input type="number" id="longInput" min="1" max="60" value="15" />
-            <button type="button" class="step-btn plus" data-target="longInput">
+            <button
+              type="button"
+              class="step-btn plus"
+              data-target="longInput"
+              aria-label="Longer long break"
+            >
               +
             </button>
           </div>
         </label>
-        <!-- 🍅 lets the user apply new timer lengths right away, no page refresh needed -->
-        <button id="applySettings">Apply Time</button>
+        <button id="applySettings" class="primary">Apply time</button>
         <h3>Theme</h3>
-        <div class="swatches">
-          <button
-            class="swatch"
-            data-color="255, 115, 0"
-            style="background: rgb(255, 115, 0)"
-          ></button>
-          <button
-            class="swatch"
-            data-color="255, 99, 71"
-            style="background: rgb(255, 99, 71)"
-          ></button>
-          <button
-            class="swatch"
-            data-color="74, 158, 255"
-            style="background: rgb(74, 158, 255)"
-          ></button>
-          <button
-            class="swatch"
-            data-color="61, 220, 151"
-            style="background: rgb(61, 220, 151)"
-          ></button>
+        <div class="shape-buttons">
+          <button type="button" class="shape-btn" data-shape="0">
+            Planet<i></i>
+          </button>
+          <button type="button" class="shape-btn" data-shape="1">
+            Nebula<i></i>
+          </button>
+          <button type="button" class="shape-btn" data-shape="2">
+            Black hole<i></i>
+          </button>
+          <button type="button" class="shape-btn" data-shape="3">
+            Galaxy<i></i>
+          </button>
         </div>
       </div>
     </div>
+
     <script src="js/glassAlert.js"></script>
+    <!-- The order matters: background.js, sound.js and timer.js use setting.js -->
     <script src="js/setting.js" defer></script>
     <script src="js/sound.js" defer></script>
+    <script src="js/stars/shapes.js" defer></script>
+    <script src="js/stars/shaders.js" defer></script>
+    <script src="js/stars/engine.js" defer></script>
+    <script src="js/background.js" defer></script>
     <script type="module" src="js/auth.js"></script>
     <script type="module" src="js/visitTracker.js"></script>
     <script type="module" src="js/authStatus.js"></script>

@@ -6,10 +6,11 @@ const resetbtn = document.getElementById("resetbtn");
 const pausebtn = document.getElementById("pausebtn");
 const titlesession = document.getElementById("titlesession");
 const starcount = document.getElementById("starcount");
-const sessionfocus = document.getElementById("sessionfocus");
-const sessionShort = document.getElementById("sessionshort");
-const sessionlong = document.getElementById("sessionlong");
-const ToDoList = document.getElementById("ToDoList");
+const skipbtn = document.getElementById("skipbtn");
+const progressbar = document.getElementById("progressbar");
+
+const SHAPE_NAMES = ["planet", "nebula", "black hole", "galaxy"];
+const GALAXY = 3;
 
 let count = 0;
 // 🍅 timeLeft is now set from saved settings via switchSession(), not hardcoded
@@ -17,20 +18,31 @@ let timeLeft;
 let timeRunning = false;
 let timer = null;
 let session = "focus";
+// when the timer was started, and how many seconds were left then
+let startTime;
+let duration;
+// full length of this session in seconds
+let sessionLength;
+// which objects are finished in this round of 4 focus sessions
+const shapesMade = [false, false, false, false];
+let flashStars = false;
 
 //start button
 startbtn.addEventListener("click", async () => {
   if (timeRunning) return;
   timeRunning = true;
-  let startTime = Date.now();
-  let duration = timeLeft;
+  startTime = Date.now();
+  duration = timeLeft;
+  showProgress();
   timer = setInterval(() => {
     if (timeLeft <= 0) {
       clearInterval(timer);
       timeRunning = false;
       if (session === "focus") {
         count++;
-        starcount.textContent += "⭐";
+        starcount.textContent += "★";
+        shapesMade[getShape()] = true;
+        flashStars = true;
         if (count === 4) {
           session = "long";
           count = 0;
@@ -48,13 +60,14 @@ startbtn.addEventListener("click", async () => {
     }
 
     const elapsed = Math.floor((Date.now() - startTime) / 1000);
-    timeLeft = duration - elapsed;
+    timeLeft = Math.max(0, duration - elapsed);
 
     // time math this create minutes and second
     let minutes = Math.floor(timeLeft / 60);
     let seconds = timeLeft % 60;
     seconds = seconds < 10 ? "0" + seconds : seconds;
     timerdisplay.textContent = `${minutes}:${seconds}`;
+    showProgress();
   }, 1000);
 
   try {
@@ -78,10 +91,6 @@ resetbtn.addEventListener("click", () => {
   timeRunning = false;
   switchSession(session, false);
   clearInterval(timer);
-  document.querySelectorAll("#sesstion button").forEach((btn) => {
-    btn.classList.remove("active");
-  });
-  sessionfocus.classList.add("active");
 });
 //----
 // pause button
@@ -89,6 +98,7 @@ resetbtn.addEventListener("click", () => {
 pausebtn.addEventListener("click", () => {
   clearInterval(timer);
   timeRunning = false;
+  showProgress();
 });
 // 🍅 formats seconds into m:ss for the settings-driven session lengths below
 function formatTime(seconds) {
@@ -107,41 +117,104 @@ function switchSession(session, autoStart = true) {
   const sessions = {
     focus: {
       time: focusSecs,
-      title: "🍅 Focus Time 🍅",
       timedisplay: formatTime(focusSecs),
-      video: "vid/focus.mp4",
     },
     short: {
       time: shortSecs,
-      title: "☕ Break Time ☕",
       timedisplay: formatTime(shortSecs),
-      video: "vid/break.mp4",
     },
     long: {
       time: longSecs,
-      title: "😴 Long Break 😴",
       timedisplay: formatTime(longSecs),
-      video: "vid/longbreak.mp4",
     },
   };
 
   timeLeft = sessions[session].time;
-  titlesession.textContent = sessions[session].title;
+  sessionLength = sessions[session].time;
   timerdisplay.textContent = sessions[session].timedisplay;
-  const bgvideo = document.querySelector("video");
-  bgvideo.style.opacity = 0;
-  setTimeout(() => {
-    bgvideo.src = sessions[session].video;
-    bgvideo.style.opacity = 1;
-  }, 500);
-  document.querySelectorAll("#sesstion button").forEach((btn) => {
-    btn.classList.remove("active");
-  });
-  document.getElementById("session" + session).classList.add("active");
+  if (session === "focus") chooseNextShape();
+  showProgress();
   if (autoStart) {
     startbtn.click();
   }
 }
+
+/* ---------- stars: the object that forms while you focus ---------- */
+
+// after a finished focus session, go to the next object that is not made yet
+function chooseNextShape() {
+  const isMade = shapesMade[getShape()];
+  // count goes back to 0 after 4 sessions, so a new round starts
+  if (count === 0) shapesMade.fill(false);
+  if (isMade) setShape(shapesMade.indexOf(false));
+}
+
+// after a skipped focus session, go to the next object in the row
+// planet > nebula > black hole > galaxy > planet, without the finished ones
+function skipShape() {
+  let shape = getShape();
+  do shape = (shape + 1) % shapesMade.length;
+  while (shapesMade[shape] && shape !== getShape());
+  setShape(shape);
+}
+
+// how much of the session is done, from 0 to 1
+function getProgress() {
+  const secondsLeft = timeRunning
+    ? duration - (Date.now() - startTime) / 1000
+    : timeLeft;
+  return Math.min(1, Math.max(0, 1 - secondsLeft / sessionLength));
+}
+
+const hasStarted = () => timeRunning || timeLeft < sessionLength;
+const isBuilding = () => session === "focus" && hasStarted();
+// the timer is in the center until a focus session starts
+const isCentered = () => session === "focus" && !hasStarted();
+
+function getMessage() {
+  if (session === "short") return "Break time. Play with the stars";
+  if (session === "long") return "Long break. Rest among the stars";
+
+  const name = SHAPE_NAMES[getShape()];
+  const percent = Math.floor(getProgress() * 100);
+  if (timeRunning) return `${name} ${percent}% formed`;
+  if (hasStarted()) return `Paused. ${name} ${percent}% formed`;
+  return `Press Start to make a ${name}`;
+}
+
+// updates everything around the clock: message, bar and position
+function showProgress() {
+  titlesession.textContent = getMessage();
+  progressbar.style.width = `${getProgress() * 100}%`;
+  document.body.dataset.timerPosition = isCentered() ? "center" : "bottom";
+}
+
+// background.js calls this for every image it draws
+window.getStarView = () => {
+  const centered = isCentered();
+  const building = isBuilding();
+  const isLongBreak = session === "long";
+  const shape = isLongBreak ? GALAXY : getShape();
+
+  let zoom = 1.12;
+  if (isLongBreak) zoom = 0.7;
+  else if (centered) zoom = 1;
+
+  const view = {
+    shape,
+    formed: building ? 0.05 + 0.95 * getProgress() : 1,
+    key: `${shape}-${building ? "building" : "complete"}`,
+    zoom,
+    up: centered ? 0 : 0.2,
+    dim: centered ? 0.88 : 1,
+    still: timeRunning && session === "focus",
+    flash: flashStars,
+  };
+  flashStars = false;
+  return view;
+};
+
+window.addEventListener("shapeChanged", showProgress);
 
 // sound api from browser
 function playSound() {
@@ -159,58 +232,22 @@ function playSound() {
   oscillator.stop(audioCtx.currentTime + 0.5);
 }
 
-// on click button of sesstion take u to sesstion u pick
-sessionfocus.classList.add("active");
-
-document.querySelectorAll("#sesstion button").forEach((button) => {
-  button.addEventListener("click", () => {
-    clearInterval(timer);
-    timeRunning = false;
-    document.querySelectorAll("#sesstion button").forEach((btn) => {
-      btn.classList.remove("active");
-    });
-    button.classList.add("active");
-
-    session = button.id.replace("session", "").toLowerCase();
-    switchSession(session, false);
-  });
+// skip button: from focus to a short break, from a break back to focus
+// a skipped focus session is not counted, but the object changes to the next one
+skipbtn.addEventListener("click", () => {
+  clearInterval(timer);
+  timeRunning = false;
+  if (session === "focus") {
+    session = "short";
+    skipShape();
+  } else {
+    session = "focus";
+  }
+  switchSession(session, false);
 });
 
-// do list task savestorage
-function loadTasks() {
-  const do_list = localStorage.getItem("tasks");
-  if (!do_list) return;
-  let tasks = JSON.parse(do_list);
-
-  tasks.forEach((task) => {
-    const li = document.createElement("li");
-    const span = document.createElement("span");
-
-    span.textContent = task.text;
-
-    if (task.checked) {
-      span.style.textDecoration = "line-through";
-      li.classList.add("checked");
-    }
-
-    li.addEventListener("click", () => {
-      task.checked = !task.checked;
-      span.style.textDecoration = task.checked ? "line-through" : "none";
-      li.classList.toggle("checked");
-      localStorage.setItem("tasks", JSON.stringify(tasks));
-      console.log(task);
-    });
-
-    li.appendChild(span);
-    ToDoList.appendChild(li);
-  });
-}
 // 🍅 apply saved timer lengths to the display as soon as the page loads
 switchSession("focus", false);
-window.addEventListener("storage", () => {
-  ToDoList.innerHTML = "";
-  loadTasks();
-});
 
 // 🍅 "Apply Time" button in settings: refresh the on-screen time right away
 // instead of making the user reload the page for the new lengths to show up
@@ -219,4 +256,3 @@ window.addEventListener("timerSettingsChanged", () => {
   timeRunning = false;
   switchSession(session, false);
 });
-loadTasks();
