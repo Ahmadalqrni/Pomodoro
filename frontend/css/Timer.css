@@ -90,7 +90,7 @@ body {
   margin: 0;
   color: #fff;
   font-family: Digits, "JetBrains Mono", monospace;
-  font-size: min(24vw, 30vh, 250px);
+  font-size: min(21vw, 22vh, 170px);
   font-weight: 200;
   line-height: 0.95;
   letter-spacing: -0.03em;
@@ -101,7 +101,7 @@ body {
 }
 
 [data-timer-position="bottom"] #timerdisplay {
-  font-size: min(20vw, 15vh, 132px);
+  font-size: min(18vw, 13vh, 110px);
 }
 
 #progress {
@@ -234,10 +234,39 @@ body {
   margin: 12px 0 0;
 }
 
+/* ---------- full screen ---------- */
+
+#fullscreenbtn {
+  gap: 8px;
+}
+
+#fullscreenbtn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Only the timer, the tasks, the stars and the exit button stay. */
+.fullscreen header,
+.fullscreen #visit-tracker,
+.fullscreen #soundPanel,
+.fullscreen .corner-buttons button:not(#fullscreenbtn) {
+  display: none;
+}
+
 /* ---------- screen sizes ---------- */
 
+/* Smaller screens: only the icon, except in full screen where there is space. */
+@media (max-width: 1150px) {
+  body:not(.fullscreen) #fullscreenText {
+    display: none;
+  }
+}
+
 /* The timer would cover the corner buttons, so it stays above them. */
-@media (max-width: 900px) {
+@media (max-width: 1060px) {
   [data-timer-position="bottom"] #timerbox {
     transform: translate(-50%, -80px);
   }

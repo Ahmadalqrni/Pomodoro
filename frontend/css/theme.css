@@ -198,6 +198,11 @@ header ul {
   margin-left: auto;
 }
 
+/* authStatus.js puts Logout in their place */
+.logged-in #login_box a:not(#logoutLink) {
+  display: none;
+}
+
 /* ---------- 6. Panels ---------- */
 
 .panel {
@@ -292,24 +297,33 @@ main.panel {
   }
 }
 
+/* Phones: all corner buttons and the points must fit in one row. */
+@media (max-width: 420px) {
+  .corner-buttons {
+    left: 8px;
+    gap: 3px;
+  }
+
+  #visit-tracker {
+    right: 8px;
+  }
+
+  .corner-buttons button,
+  #visit-tracker {
+    padding: 0 8px;
+  }
+}
+
 /* Very narrow phones */
 @media (max-width: 350px) {
   header li a {
     padding: 0 5px;
   }
 
-  .corner-buttons {
-    left: 8px;
-    gap: 3px;
-  }
-
   .corner-buttons button,
   #visit-tracker {
     padding: 0 7px;
-  }
-
-  #visit-tracker {
-    right: 8px;
+    font-size: 12px;
   }
 }
 

@@ -1,63 +1,57 @@
+// Shows Login and Sign up to visitors, and Logout to users who are logged in.
 import { getPoints, logout } from "./api.js";
 
-async function initAuthLinks() {
-  const loginBox = document.getElementById("login_box");
-  if (!loginBox) return;
-  const ul = loginBox.querySelector("ul");
-  if (!ul) return;
+const linkList = document.querySelector("#login_box ul");
+const isLoginPage = document.getElementById("authbox") !== null;
 
-  // quick local flag (set after login) to immediately show logout
-  let isLoggedIn = false;
-  try {
-    isLoggedIn = !!localStorage.getItem("pomodoroIsLoggedIn");
-  } catch (e) {}
+// set after login, so the links are right before the backend answers
+const hasLoginFlag = () => localStorage.getItem("pomodoroIsLoggedIn") !== null;
 
-  // validate with backend in background; if backend indicates logged out, we'll fall back to local flag
-  (async () => {
-    try {
-      const res = await getPoints();
-      if (res && res.points !== undefined) {
-        // backend confirms session; ensure local flag set
-        try {
-          localStorage.setItem("pomodoroIsLoggedIn", "1");
-        } catch (e) {}
-        isLoggedIn = true;
-        // show the points on every page, also on the homepage
-        window.updatePoints?.(res.points);
-        // update UI if not already updated
-        if (document.getElementById("logoutLink") == null) {
-          ul.innerHTML = `<li><a href="#" id="logoutLink">Logout</a></li>`;
-          attachLogout();
-        }
-      }
-    } catch (e) {
-      // ignore; keep local flag
-    }
-  })();
-
-  function attachLogout() {
-    const logoutLink = document.getElementById("logoutLink");
-    if (logoutLink) {
-      logoutLink.addEventListener("click", async (e) => {
-        e.preventDefault();
-        try {
-          await logout();
-        } catch (err) {}
-        try {
-          localStorage.removeItem("pomodoroPoints");
-          localStorage.removeItem("pomodoroIsLoggedIn");
-        } catch (e) {}
-        window.location.href = "index.html";
-      });
-    }
-  }
+function showLinks(isLoggedIn) {
+  // css/theme.css hides Login and Sign up while <html> has this class
+  document.documentElement.classList.toggle("logged-in", isLoggedIn);
 
   if (isLoggedIn) {
-    ul.innerHTML = `<li><a href="#" id="logoutLink">Logout</a></li>`;
-    attachLogout();
+    linkList.innerHTML = `<li><a href="#" id="logoutLink">Logout</a></li>`;
+    document.getElementById("logoutLink").addEventListener("click", onLogout);
   } else {
-    ul.innerHTML = `\n      <li><a href="auth.html">Login</a></li>\n      <li><a href="auth.html?mode=signup">Sign up</a></li>\n    `;
+    linkList.innerHTML = `
+      <li><a href="auth.html">Login</a></li>
+      <li><a href="auth.html?mode=signup">Sign up</a></li>
+    `;
   }
 }
 
-initAuthLinks();
+async function onLogout(event) {
+  event.preventDefault();
+  try {
+    await logout();
+  } catch (error) {
+    // log out on this device, also when the backend does not answer
+  }
+  localStorage.removeItem("pomodoroPoints");
+  localStorage.removeItem("pomodoroIsLoggedIn");
+  window.location.href = "index.html";
+}
+
+// asks the backend if the login is still good
+async function checkLogin() {
+  try {
+    const res = await getPoints();
+    if (res?.points !== undefined) {
+      localStorage.setItem("pomodoroIsLoggedIn", "1");
+      window.updatePoints?.(res.points);
+      showLinks(true);
+      // no need to log in again
+      if (isLoginPage) window.location.replace("timer.html");
+      return;
+    }
+  } catch (error) {
+    // the backend does not answer: keep what we know
+  }
+  // api.js removes the flag when the login is too old
+  if (!hasLoginFlag()) showLinks(false);
+}
+
+showLinks(hasLoginFlag());
+checkLogin();

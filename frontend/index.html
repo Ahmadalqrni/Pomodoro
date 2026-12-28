@@ -7,6 +7,12 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/settings.css" />
     <link rel="stylesheet" href="css/style.css" />
+    <!-- Runs before the page shows, so logged in users never see Login -->
+    <script>
+      if (localStorage.getItem("pomodoroIsLoggedIn")) {
+        document.documentElement.classList.add("logged-in");
+      }
+    </script>
   </head>
   <body data-shape="0">
     <!-- Background: drawn by js/background.js -->

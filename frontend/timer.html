@@ -7,6 +7,12 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/settings.css" />
     <link rel="stylesheet" href="css/Timer.css" />
+    <!-- Runs before the page shows, so logged in users never see Login -->
+    <script>
+      if (localStorage.getItem("pomodoroIsLoggedIn")) {
+        document.documentElement.classList.add("logged-in");
+      }
+    </script>
   </head>
   <body data-shape="0" data-timer-position="center">
     <!-- Background: drawn by js/background.js -->
@@ -74,6 +80,12 @@
       <button id="openSettings">Settings</button>
       <button id="openSounds">Sounds</button>
       <button id="openTasks" aria-controls="listbox">Tasks</button>
+      <button id="fullscreenbtn" aria-label="Full screen">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4" />
+        </svg>
+        <span id="fullscreenText">Full screen</span>
+      </button>
     </div>
 
     <div id="soundPanel" class="panel hidden">
@@ -215,6 +227,7 @@
     <script src="js/background.js" defer></script>
     <script type="module" src="js/timer.js"></script>
     <script type="module" src="js/tasks.js"></script>
+    <script type="module" src="js/fullscreen.js"></script>
     <script type="module" src="js/visitTracker.js"></script>
     <script type="module" src="js/authStatus.js"></script>
   </body>

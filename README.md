@@ -37,6 +37,7 @@ earn a point — so the number tracks days actually studied, not just visits.
 - Each focus session forms one object out of stars: a planet, a nebula, a black hole or a galaxy
 - Breaks start by themselves, with a long break after 4 focus sessions
 - **Skip** jumps to the break and changes to the next object
+- **Full screen** hides everything except the timer, the tasks and the stars
 - Focus, short break and long break lengths can be changed in Settings
 
 **To-do list**
@@ -73,6 +74,7 @@ earn a point — so the number tracks days actually studied, not just visits.
 | `css/theme.css`                  | Colors, fonts, buttons and panels shared by every page |
 | `js/timer.js`                    | The timer, and how much of the object has formed       |
 | `js/tasks.js`                    | The to-do list                                         |
+| `js/fullscreen.js`               | The full screen button                                 |
 | `js/setting.js`, `js/sound.js`   | Settings window and background sounds                  |
 | `js/background.js`, `js/stars/`  | The star background                                    |
 | `js/api.js`                      | All requests to the backend                            |
