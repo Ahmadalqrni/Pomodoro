@@ -86,8 +86,8 @@ The API is built as a layered request pipeline:
 
 - **Validation layer** (Joi) — rejects malformed requests before they reach any controller
 - **Auth middleware** — verifies the JWT and attaches the user id to the request
-- **Rate limiting** — caps signup, login and token-refresh requests per IP to slow
-  brute-force attempts
+- **Rate limiting** — caps failed signup and login attempts per email to slow
+  brute-force attempts; token refresh has its own limit
 - **Centralized error handling** — controllers throw; one handler decides the
   response, keeping internal errors out of client responses
 
