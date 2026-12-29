@@ -37,7 +37,8 @@ earn a point — so the number tracks days actually studied, not just visits.
 - Each focus session forms one object out of stars: a planet, a nebula, a black hole or a galaxy
 - Breaks start by themselves, with a long break after 4 focus sessions
 - **Skip** jumps to the break and changes to the next object
-- **Full screen** hides everything except the timer, the tasks and the stars
+- **Full screen** hides everything except the timer, the tasks and the stars, and keeps
+  the screen on
 - Focus, short break and long break lengths can be changed in Settings
 
 **To-do list**
